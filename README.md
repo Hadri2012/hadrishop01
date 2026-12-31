@@ -30,7 +30,10 @@ Les produits, prix, dimensions et modes de remise fournis sont **des exemples**.
 1. Copiez `.env.exemple` en `.env` et mettez-y votre clé secrète **de test** (`sk_test_…`).
 2. Donnez un prix à l'envoi postal dans `BOUTIQUE.livraisons`, sinon ce mode reste réservé à l'e-mail.
 3. En ligne, définissez `STRIPE_SECRET_KEY` et `URL_SITE` dans les variables de l'hébergeur.
-4. Passez à la clé réelle en dernier. Le serveur la refuse tant que `BOUTIQUE.exemple` vaut `true`.
+4. **À faire avant d'ouvrir la boutique :** un achat complet avec la clé de test. L'intégration n'a été
+   vérifiée qu'avec un Stripe simulé et le schéma officiel de l'API, jamais avec un vrai paiement de test.
+   Contrôlez le montant, le retour sur le site, le panier vidé et la commande dans le tableau de bord.
+5. Passez à la clé réelle en dernier. Le serveur la refuse tant que `BOUTIQUE.exemple` vaut `true`.
 
 La clé secrète ne doit jamais apparaître dans le code ni sur GitHub.
 Chaque paiement porte le nom, le mode de remise et le message du client dans ses métadonnées,
