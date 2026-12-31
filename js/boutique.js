@@ -200,7 +200,16 @@
   }
   const livraison = () => BOUTIQUE.livraisons.find(l => l.id === $('input[name=livraison]:checked')?.value) ?? BOUTIQUE.livraisons[0];
   const totalTexte = () => euros(sousTotal() + (livraison().prix ?? 0)) + (livraison().prix === null ? ' + frais d’envoi à confirmer' : '');
-  function totaliser() { $('#total').textContent = totalTexte(); $('#recapitulatif').hidden = true; }
+  let carte = false;   // vrai quand le serveur annonce que Stripe est configuré
+  function totaliser() {
+    $('#total').textContent = totalTexte();
+    $('#recapitulatif').hidden = true;
+    $('#etat').textContent = '';
+    const payable = carte && livraison().prix !== null;
+    $('#payer').hidden = !payable;
+    $('#preparer').classList.toggle('second', payable);
+    $('#preparer').textContent = payable ? 'Commander par e-mail' : 'Préparer ma commande';
+  }
 
   $('#livraisons').innerHTML = BOUTIQUE.livraisons.map((l, i) => `
     <label class="choix"><input type="radio" name="livraison" id="livraison-${l.id}" value="${l.id}" ${i ? '' : 'checked'}>
@@ -232,6 +241,7 @@
   $('#commande').addEventListener('change', totaliser);
   $('#commande').addEventListener('submit', e => {
     e.preventDefault();
+    if (e.submitter ? e.submitter.id === 'payer' : !$('#payer').hidden) return payer();
     const v = id => $(id).value.trim();
     const texte = [
       'Bonjour, je souhaite commander :', '',
@@ -256,10 +266,62 @@
     catch { $('#texte').select(); $('#copie').textContent = 'Sélectionné : copiez avec Ctrl+C'; }
   });
 
+  // ── Paiement par carte (Stripe Checkout, via serveur.js) ──
+  async function payer() {
+    const b = $('#payer');
+    b.disabled = true; b.textContent = 'Ouverture du paiement…'; $('#etat').textContent = '';
+    try {
+      const r = await fetch('api/paiement', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ panier, livraison: livraison().id, nom: $('#nom').value, email: $('#courriel').value, message: $('#message').value }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erreur);
+      location.assign(d.url);
+    } catch (e) {
+      $('#etat').textContent = e instanceof TypeError || e instanceof SyntaxError || !e.message
+        ? 'Connexion impossible. Rien n’a été débité, réessayez.' : e.message;
+      b.disabled = false; b.textContent = 'Payer par carte';
+    }
+  }
+  // Le bouton « Précédent » depuis Stripe peut réafficher la page telle quelle.
+  addEventListener('pageshow', () => { $('#payer').disabled = false; $('#payer').textContent = 'Payer par carte'; });
+
+  async function retourStripe() {
+    const id = new URLSearchParams(location.search).get('paiement');
+    if (!id) return;
+    let texte = 'Paiement annulé. Rien n’a été débité et votre panier est intact.';
+    if (id !== 'annule') {
+      texte = 'Votre paiement n’est pas encore confirmé. Ne payez pas une seconde fois : rechargez cette page dans un instant.';
+      try {
+        const r = await fetch('api/paiement?id=' + encodeURIComponent(id));
+        if (r.ok && (await r.json()).paye) {
+          texte = 'Merci, votre paiement est confirmé. Votre commande est enregistrée.';
+          panier = []; afficherPanier();
+          history.replaceState(null, '', location.pathname);
+        }
+      } catch {}
+    } else history.replaceState(null, '', location.pathname);
+    $('#retour').textContent = texte;
+    $('#retour').hidden = false;
+    $('#retour').focus();
+  }
+  async function activerCarte() {
+    try { carte = (await (await fetch('api/config')).json()).paiement === true; } catch {}   // hébergement sans serveur
+    if (!carte) return;
+    $('#titre-2').textContent = 'Payez ou écrivez';
+    $('#etape-2').textContent = 'Payez par carte sur la page sécurisée de Stripe, ou envoyez votre commande par e-mail.';
+    $('#titre-3').textContent = 'Recevez votre objet';
+    $('#etape-3').textContent = 'En main propre ou par envoi postal, selon la remise choisie dans le panier.';
+    totaliser();
+  }
+
   if (BOUTIQUE.email) {
     $('#contact').innerHTML = `Une question ? <a href="mailto:${ech(BOUTIQUE.email)}">${ech(BOUTIQUE.email)}</a>`;
   }
   afficherPanier();
+  activerCarte();
+  retourStripe();
   addEventListener('hashchange', router);
   router();
 }

@@ -123,6 +123,9 @@ input:not([type=radio]),textarea{width:100%;min-height:46px;padding:9px 13px;bor
 .total{display:flex;justify-content:space-between;gap:16px;padding-block:12px;border-top:3px solid;font-size:19px}
 .total b{text-align:right}
 #commande>.bouton{margin-top:10px}
+#etat{font-weight:700;color:#b3200c}
+#etat:empty{display:none}
+#retour{max-width:none;padding:22px var(--marge);background:var(--encre);color:#fff;font-size:19px;font-weight:700}
 #recapitulatif{display:grid;gap:10px;margin-top:14px;padding-top:18px;border-top:1px solid var(--trait)}
 #consigne{font-weight:700;overflow-wrap:anywhere}
 

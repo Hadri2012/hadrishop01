@@ -11,10 +11,12 @@ const BOUTIQUE = {
   // vos vrais produits et vos vrais prix renseignés.
   exemple: true,
 
-  // Modes de remise. prix en euros, ou null pour « à confirmer ».
+  // Modes de remise. prix en euros, ou null pour « à confirmer » (dans ce cas,
+  // pas de paiement par carte : la commande passe par e-mail).
+  // pays : pays de livraison acceptés ; Stripe demande alors l'adresse au client.
   livraisons: [
     { id: 'main-propre', nom: 'Remise en main propre', prix: 0 },
-    { id: 'envoi', nom: 'Envoi postal', prix: null },
+    { id: 'envoi', nom: 'Envoi postal', prix: null, pays: ['FR'] },
   ],
 };
 

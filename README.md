@@ -1,7 +1,17 @@
 # Hadrishop
 
-Boutique d'impressions 3D : catalogue, choix de la couleur, panier et commande par e-mail.
-Site statique, sans dépendance ni compilation. Ouvrez `index.html` dans un navigateur.
+Boutique d'impressions 3D : catalogue, choix de la couleur, panier, paiement par carte (Stripe) et commande par e-mail.
+
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+Puis ouvrez http://localhost:3000. Sans clé Stripe, ou sur un hébergement sans serveur,
+le site fonctionne avec la commande par e-mail seule.
 
 ## Gérer la boutique
 
@@ -15,14 +25,26 @@ Tout se passe dans `js/catalogue.js` :
 
 Les produits, prix, dimensions et modes de remise fournis sont **des exemples**.
 
+## Activer le paiement
+
+1. Copiez `.env.exemple` en `.env` et mettez-y votre clé secrète **de test** (`sk_test_…`).
+2. Donnez un prix à l'envoi postal dans `BOUTIQUE.livraisons`, sinon ce mode reste réservé à l'e-mail.
+3. En ligne, définissez `STRIPE_SECRET_KEY` et `URL_SITE` dans les variables de l'hébergeur.
+4. Passez à la clé réelle en dernier. Le serveur la refuse tant que `BOUTIQUE.exemple` vaut `true`.
+
+La clé secrète ne doit jamais apparaître dans le code ni sur GitHub.
+Chaque paiement porte le nom, le mode de remise et le message du client dans ses métadonnées,
+et les articles avec leur couleur dans le détail de la session.
+
 ## Ce que le site ne fait pas
 
-- Pas de paiement en ligne : le client envoie sa commande par e-mail, le règlement se convient ensuite.
+- Pas d'e-mail envoyé par le site : les commandes payées se consultent dans le tableau de bord Stripe.
 - Pas de suivi de stock : `disponible: false` marque un produit épuisé à la main.
 - Pas de mentions légales ni de conditions de vente : à ajouter avant de vendre.
 
 ## Fichiers
 
+- `serveur.js`, `lancer.js` : serveur du site et création des paiements (`npm test` pour les tests)
 - `js/formes.js` : dessin des objets couche par couche (remplacé par vos photos)
 - `js/boutique.js` : catalogue, fiche produit, panier, commande
 - `fonts/` : M PLUS Rounded 1c, licence dans `fonts/LICENSE`
