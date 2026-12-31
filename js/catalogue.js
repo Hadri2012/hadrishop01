@@ -1,0 +1,67 @@
+// ─────────────────────────────────────────────────────────────
+//  LE SEUL FICHIER À MODIFIER POUR GÉRER LA BOUTIQUE
+// ─────────────────────────────────────────────────────────────
+
+const BOUTIQUE = {
+  // Adresse qui reçoit les commandes. Elle sera visible par tous les visiteurs.
+  // Tant qu'elle est vide, le client peut seulement copier son récapitulatif.
+  email: '',
+
+  // Affiche la mention « catalogue d'exemple ». Passez à false une fois
+  // vos vrais produits et vos vrais prix renseignés.
+  exemple: true,
+
+  // Modes de remise. prix en euros, ou null pour « à confirmer ».
+  livraisons: [
+    { id: 'main-propre', nom: 'Remise en main propre', prix: 0 },
+    { id: 'envoi', nom: 'Envoi postal', prix: null },
+  ],
+};
+
+// Vos bobines. « fond » est la couleur affichée derrière l'objet.
+const FILAMENTS = {
+  bleu:   { nom: 'Bleu',   teinte: '#2747e0', fond: '#ffc921' },
+  tomate: { nom: 'Tomate', teinte: '#f2452d', fond: '#a5dbff' },
+  jaune:  { nom: 'Jaune',  teinte: '#ffc414', fond: '#ff8a73' },
+  sapin:  { nom: 'Sapin',  teinte: '#0f7a54', fond: '#ffc3d9' },
+  blanc:  { nom: 'Blanc',  teinte: '#f6f4ef', fond: '#ff705a' },
+  noir:   { nom: 'Noir',   teinte: '#30323d', fond: '#8fe3c6' },
+};
+
+// Un produit :
+//   id          minuscules, chiffres et tirets, unique (sert aussi de lien : #vase-onde)
+//   prix        en euros
+//   couleurs    clés de FILAMENTS ; la première est celle affichée par défaut
+//   photo       ex. 'photos/vase-onde.jpg'. Sans photo, c'est le dessin « forme » qui s'affiche
+//   forme       un des dessins de js/formes.js
+//   disponible  mettre false pour afficher « Épuisé »
+// Le premier produit de la liste est mis en avant en grand.
+const PRODUITS = [
+  { id: 'vase-onde', nom: 'Vase Onde', categorie: 'Maison', prix: 24, forme: 'onde',
+    couleurs: ['bleu', 'tomate', 'blanc', 'noir'], dimensions: '12 × 12 × 20 cm', matiere: 'PLA',
+    description: 'Un vase cannelé dont les vagues tournent en montant. Pour des fleurs séchées.' },
+  { id: 'toupie', nom: 'Toupie', categorie: 'Jeux', prix: 5, forme: 'toupie',
+    couleurs: ['tomate', 'jaune', 'bleu', 'sapin'], dimensions: '5 × 5 × 6 cm', matiere: 'PLA',
+    description: 'Une toupie à lancer entre deux doigts, imprimée d’une seule pièce.' },
+  { id: 'cache-pot-facette', nom: 'Cache-pot Facette', categorie: 'Maison', prix: 16, forme: 'facette',
+    couleurs: ['blanc', 'sapin', 'noir', 'jaune'], dimensions: '14 × 14 × 12 cm', matiere: 'PETG',
+    description: 'Huit pans vrillés autour d’un pot de plante.' },
+  { id: 'pot-hexa', nom: 'Pot à crayons Hexa', categorie: 'Bureau', prix: 12, forme: 'hexa',
+    couleurs: ['jaune', 'bleu', 'noir', 'blanc'], dimensions: '9 × 9 × 11 cm', matiere: 'PLA',
+    description: 'Un pot à six côtés. Posez-en plusieurs côte à côte, ils s’emboîtent en nid d’abeille.' },
+  { id: 'sapin', nom: 'Petit sapin', categorie: 'Maison', prix: 9, forme: 'sapin',
+    couleurs: ['sapin', 'blanc', 'jaune'], dimensions: '9 × 9 × 15 cm', matiere: 'PLA',
+    description: 'Un sapin de table en étoile torsadée, qui se range sans perdre ses aiguilles.' },
+  { id: 'coupe-petale', nom: 'Coupe Pétale', categorie: 'Maison', prix: 18, forme: 'petale',
+    couleurs: ['tomate', 'blanc', 'sapin', 'bleu'], dimensions: '20 × 20 × 8 cm', matiere: 'PLA',
+    description: 'Une coupe décorative qui s’ouvre comme une fleur. Pas pour le contact alimentaire.' },
+  { id: 'fusee', nom: 'Fusée', categorie: 'Jeux', prix: 14, forme: 'fusee',
+    couleurs: ['noir', 'tomate', 'blanc', 'jaune'], dimensions: '8 × 8 × 18 cm', matiere: 'PLA',
+    description: 'Une fusée à quatre ailerons qui tient debout sur l’étagère.' },
+  { id: 'vase-torsade', nom: 'Vase Torsade', categorie: 'Maison', prix: 22, forme: 'torsade',
+    couleurs: ['sapin', 'noir', 'jaune', 'bleu'], dimensions: '9 × 9 × 19 cm', matiere: 'PLA',
+    description: 'Un carré qui fait un quart de tour entre la base et le col.' },
+  { id: 'vide-poche', nom: 'Vide-poche Galet', categorie: 'Bureau', prix: 10, forme: 'galet',
+    couleurs: ['bleu', 'tomate', 'blanc', 'noir'], dimensions: '15 × 10 × 4 cm', matiere: 'PLA',
+    description: 'Une coupelle ovale pour les clés, les écouteurs et les pièces.' },
+];

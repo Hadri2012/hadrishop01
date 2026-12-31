@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hadrishop, impressions 3D</title>
+<meta name="claude:search" content="Boutique en ligne d'objets imprimés en 3D : vases, pots, toupies. On choisit un objet, sa couleur de filament, puis on prépare sa commande par e-mail depuis le panier. Grands aplats de couleurs vives, objets dessinés couche par couche, imprimante animée en accueil.">
+<meta name="description" content="Vases, pots, jeux et petits objets imprimés en 3D, dans la couleur de filament de votre choix.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section id="accueil">
+  <header>
+    <a class="marque" href="#accueil">Hadrishop</a>
+    <nav><a href="#catalogue">Catalogue</a><a href="#commander">Commander</a></nav>
+    <button type="button" id="ouvrir-panier">Panier <b id="compte">0</b></button>
+  </header>
+  <div class="affiche">
+    <div>
+      <h1>Des objets imprimés en 3D, dans votre couleur</h1>
+      <p>Vases, pots, jeux et objets de bureau. Changez la bobine pour voir le vase s’imprimer.</p>
+      <fieldset><legend>Filament</legend><div id="bobines" class="bobines"></div></fieldset>
+      <a class="bouton" href="#catalogue">Voir le catalogue</a>
+    </div>
+    <canvas id="impression" role="img" aria-label="Une imprimante 3D dépose un vase cannelé couche par couche"></canvas>
+  </div>
+</section>
+
+<main>
+  <section id="catalogue">
+    <div class="tete">
+      <h2>Catalogue</h2>
+      <fieldset id="filtres" aria-label="Catégorie"></fieldset>
+    </div>
+    <p id="exemple">Catalogue d’exemple : produits, prix et dessins à remplacer.</p>
+    <ul id="grille"></ul>
+  </section>
+
+  <section id="commander">
+    <h2>Commander</h2>
+    <ol>
+      <li><h3>Remplissez le panier</h3><p>Choisissez l’objet, la couleur du filament et la quantité.</p></li>
+      <li><h3>Envoyez le récapitulatif</h3><p>Le panier prépare un message avec le détail et le total. Vous l’envoyez par e-mail.</p></li>
+      <li><h3>Attendez la réponse</h3><p>Le paiement, le délai et la remise se règlent dans la réponse. Rien n’est débité sur ce site.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <a class="marque" href="#accueil">Hadrishop</a>
+  <p id="contact">Objets imprimés en 3D.</p>
+</footer>
+
+<dialog id="fiche" aria-labelledby="fiche-nom">
+  <button type="button" class="fermer" aria-label="Fermer">×</button>
+  <div id="fiche-vue"></div>
+  <form id="achat">
+    <h2 id="fiche-nom"></h2>
+    <p id="fiche-prix"></p>
+    <p id="fiche-texte"></p>
+    <dl id="fiche-details"></dl>
+    <fieldset><legend>Couleur</legend><div id="fiche-couleurs" class="bobines"></div></fieldset>
+    <div class="achat">
+      <label for="quantite">Quantité</label>
+      <input id="quantite" type="number" min="1" max="20" value="1" required inputmode="numeric">
+      <button class="bouton" id="ajouter">Ajouter au panier</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="panier" aria-labelledby="titre-panier">
+  <button type="button" class="fermer" aria-label="Fermer">×</button>
+  <h2 id="titre-panier">Panier</h2>
+  <p id="vide">Votre panier est vide. Choisissez un objet dans le catalogue pour commencer.</p>
+  <ul id="lignes"></ul>
+  <form id="commande">
+    <fieldset><legend>Remise</legend><div id="livraisons"></div></fieldset>
+    <p class="total"><span>Total</span><b id="total"></b></p>
+    <label for="nom">Nom</label><input id="nom" autocomplete="name" required maxlength="80">
+    <label for="courriel">E-mail</label><input id="courriel" type="email" autocomplete="email" required>
+    <label for="message">Message (facultatif)</label><textarea id="message" rows="2" maxlength="500"></textarea>
+    <button class="bouton">Préparer ma commande</button>
+    <div id="recapitulatif" hidden>
+      <p id="consigne" tabindex="-1"></p>
+      <label for="texte">Récapitulatif</label><textarea id="texte" rows="9" readonly></textarea>
+      <a class="bouton" id="envoi">Ouvrir l’e-mail</a>
+      <button type="button" class="bouton second" id="copier">Copier le texte</button>
+      <span id="copie" role="status"></span>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/catalogue.js"></script>
+<script src="js/formes.js"></script>
+<script src="js/boutique.js"></script>
+</body>
+</html>
