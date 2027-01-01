@@ -286,19 +286,17 @@ async function commandes(cle, suite = false) {
 }
 function carteCommande(s) {
   const champ = k => { const f = s.custom_fields?.find(f => f.key === k); return f?.dropdown?.value ?? f?.text?.value ?? ''; };
+  const choisi = k => { const d = s.custom_fields?.find(f => f.key === k)?.dropdown; return d?.options?.find(o => o.value === d.value)?.label ?? ''; };
   const couleur = champ('couleur'), l = s.collected_information?.shipping_details, a = l?.address, cl = s.customer_details ?? {};
   const remise = s.shipping_cost?.shipping_rate?.display_name ?? s.metadata?.remise;
   const lignes = [
     ['Remise', remise],
     ['Point bpost souhaité', champ('pointbpost') || s.metadata?.point],
     ['Adresse', a && [l.name, a.line1, a.line2, `${a.postal_code ?? ''} ${a.city ?? ''}`.trim(), a.country].filter(Boolean).join(', ')],
-    [a ? 'Indications' : 'Adresse', s.metadata?.adresse], ['Client', cl.name ?? s.metadata?.nom], ['E-mail', cl.email], ['Téléphone', cl.phone], ['Message', s.metadata?.message],
+    [a ? 'Indications' : 'Adresse', champ('rue') ? [champ('rue'), choisi('commune')].filter(Boolean).join(', ') : s.metadata?.adresse], ['Client', cl.name ?? s.metadata?.nom], ['E-mail', cl.email], ['Téléphone', cl.phone], ['Message', s.metadata?.message],
   ].filter(x => x[1]);
-  // La page Stripe ne sait pas refuser un code postal : on signale une livraison gratuite hors zone.
-  const local = c.BOUTIQUE.livraisons.find(l => l.codePostal), horsZone = local && s.metadata?.remise === 'retrait' && a?.postal_code?.trim() !== local.codePostal;
   return `<li><h2><span>${new Date(s.created * 1000).toLocaleString('fr-BE', { dateStyle: 'long', timeStyle: 'short' })}</span><span>${euros(s.amount_total / 100)}</span></h2>
     ${s.livemode ? '' : '<p class="essai"><b>Paiement de test</b></p>'}
-    ${horsZone ? `<p class="essai"><b>Attention : livraison gratuite payée pour une adresse hors de ${ech(local.codePostal)}. Contactez le client avant de livrer.</b></p>` : ''}
     <p><strong>${(s.line_items?.data ?? []).map(i => `${i.quantity} × ${ech(i.description)}${couleur ? `, ${ech(c.FILAMENTS[couleur]?.nom ?? couleur)}` : ''}`).join('<br>')}</strong></p>
     <dl>${lignes.map(([k, v]) => `<dt>${k}</dt><dd>${ech(v)}</dd>`).join('')}</dl>
     ${s.payment_intent ? `<p><a href="https://dashboard.stripe.com/${s.livemode ? '' : 'test/'}payments/${ech(s.payment_intent)}" target="_blank" rel="noopener">Voir dans Stripe</a></p>` : ''}</li>`;

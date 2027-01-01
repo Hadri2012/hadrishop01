@@ -54,7 +54,7 @@ Objets, photos, prix, poids, couleurs, réglages et commandes payées, sans touc
 
 L'adresse est toujours demandée. Le code postal décide : 1435 (`codePostal` dans `js/catalogue.js`) donne la livraison gratuite en main propre, tout autre code belge donne bpost.
 
-Avec les liens Stripe, le site choisit le lien selon le code postal, mais Stripe ne peut pas refuser une autre adresse ensuite : `/admin/` signale ces commandes.
+Le code 1435 et la commune Mont-Saint-Guibert doivent aller ensemble, sinon la commande est bloquée. Stripe ne sait pas limiter un code postal : pour la livraison gratuite, sa page demande donc seulement la rue, avec « 1435 Mont-Saint-Guibert » comme seule commune possible.
 
 ### Envoi bpost
 

@@ -15,12 +15,17 @@ export function parametresLien(offre, p, FILAMENTS, type, prixStripe, tarifs) {
     custom_fields: [
       { key: 'couleur', label: { type: 'custom', custom: 'Couleur' }, type: 'dropdown',
         dropdown: { options: offre.couleurs.map(c => ({ value: c, label: FILAMENTS[c].nom })) } },
-      ...(type === 'envoi' ? [{ key: 'pointbpost', label: { type: 'custom', custom: 'Point bpost souhaité (si point d’enlèvement)' }, type: 'text', optional: true }] : []),
+      ...(type === 'envoi' ? [{ key: 'pointbpost', label: { type: 'custom', custom: 'Point bpost souhaité (si point d’enlèvement)' }, type: 'text', optional: true }] : [
+        { key: 'rue', label: { type: 'custom', custom: 'Rue et numéro' }, type: 'text', text: { maximum_length: 150 } },
+        { key: 'commune', label: { type: 'custom', custom: 'Commune de livraison' }, type: 'dropdown',
+          dropdown: { options: [{ value: 'locale', label: offre.retrait[0][2] }] } },
+      ]),
     ],
-    shipping_address_collection: { allowed_countries: ['BE'] },
     shipping_options: tarifs.map(shipping_rate => ({ shipping_rate })),
-    ...(type === 'retrait' && {
-      custom_text: { shipping_address: { message: `Livraison réservée au code postal ${offre.retrait[0][2]}. Le rendez-vous est fixé par e-mail.` } },
+    // Stripe ne sait pas limiter un code postal. En livraison locale, la page ne demande donc que
+    // la rue, et la seule commune possible est celle de la boutique.
+    ...(type === 'envoi' ? { shipping_address_collection: { allowed_countries: ['BE'] } } : {
+      custom_text: { submit: { message: `Livraison uniquement à ${offre.retrait[0][2]}. Le rendez-vous est fixé par e-mail.` } },
       phone_number_collection: { enabled: true },
     }),
     after_completion: { type: 'hosted_confirmation', hosted_confirmation: { custom_message: 'Merci, votre commande est enregistrée. Vous serez contacté par e-mail.' } },

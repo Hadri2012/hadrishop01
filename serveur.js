@@ -16,14 +16,14 @@ const TYPES = {
 
 export const lireCatalogue = () =>
   vm.runInNewContext(['catalogue', 'livraison', 'liens'].map(f => readFileSync(join(RACINE, `js/${f}.js`), 'utf8')).join('\n')
-    + ';({ BOUTIQUE, FILAMENTS, PRODUITS, LIENS, fraisEnvoi, modesPour, offreLien, signature })');
+    + ';({ BOUTIQUE, FILAMENTS, PRODUITS, LIENS, fraisEnvoi, modesPour, erreurAdresse, offreLien, signature })');
 
 class Refus extends Error {}
 const centimes = euros => Math.round(euros * 100);
 const court = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
 // Transforme un panier reçu en paramètres de session Stripe Checkout.
-export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS, fraisEnvoi, modesPour }, site, corps) {
+export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS, fraisEnvoi, modesPour, erreurAdresse }, site, corps) {
   if (!Array.isArray(corps?.panier) || !corps.panier.length || corps.panier.length > 100) throw new Refus('Panier vide ou invalide.');
   const vus = new Set(), articles = [];
   const line_items = corps.panier.map(l => {
@@ -46,6 +46,8 @@ export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS, fraisEnvoi, mod
   });
   const rue = court(corps.rue, 150), commune = court(corps.commune, 80), codePostal = court(corps.codePostal, 10);
   if (!rue || !commune || !modesPour(BOUTIQUE, codePostal).length) throw new Refus('Indiquez une adresse complète en Belgique.');
+  const erreur = erreurAdresse(BOUTIQUE, codePostal, commune);
+  if (erreur) throw new Refus(erreur);
   const mode = modesPour(BOUTIQUE, codePostal).find(l => l.id === corps.livraison);
   if (!mode) throw new Refus('Ce mode de livraison n’est pas proposé à ce code postal.');
   const frais = fraisEnvoi(BOUTIQUE, mode, articles);

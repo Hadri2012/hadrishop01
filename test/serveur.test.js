@@ -20,7 +20,7 @@ test('les frais bpost suivent le poids du colis', () => {
   const c = lireCatalogue(), f = c.PRODUITS.find(p => p.id === 'fusee');
   const port = (poids, livraison, n = 1) => {
     f.poids = poids;
-    return preparerSession(c, 'https://x.fr', { ...bon, panier: [{ id: 'fusee', couleur: 'noir', n }], livraison, codePostal: livraison === 'main-propre' ? '1435' : '1000' });
+    return preparerSession(c, 'https://x.fr', { ...bon, panier: [{ id: 'fusee', couleur: 'noir', n }], livraison, ...(livraison !== 'main-propre' && { codePostal: '1000', commune: 'Bruxelles' }) });
   };
   const montant = (...a) => port(...a).shipping_options[0].shipping_rate_data.fixed_amount.amount;
   // emballage de 200 g compris
@@ -44,7 +44,8 @@ test('les liens Stripe suivent le catalogue et refusent les exemples en réel', 
   assert.equal(Object.keys(a.nouveaux).length, 9);
   assert.equal(appels.filter(x => x[0] === 'lien').length, 18);
   assert.deepEqual(appels.filter(x => x[0] === 'tarif').map(x => x[1].fixed_amount.amount), [560, 740, 0]);
-  assert.ok(appels.filter(x => x[0] === 'lien').every(x => x[1].shipping_address_collection.allowed_countries[0] === 'BE'));
+  assert.ok(appels.filter(x => x[0] === 'lien').every(x => x[1].metadata.remise === 'envoi' ? x[1].shipping_address_collection.allowed_countries[0] === 'BE'
+    : !x[1].shipping_address_collection && x[1].custom_fields.length === 3 && x[1].custom_fields[2].dropdown.options[0].label === '1435 Mont-Saint-Guibert'));
   const fusee = appels.find(x => x[0] === 'lien' && x[1].metadata.produit === 'fusee')[1];
   assert.equal(fusee.line_items[0].adjustable_quantity.maximum, 20);   // 20 × 90 g + 200 g = 2 kg
   appels.length = 0;
@@ -68,6 +69,9 @@ test('les paniers invalides sont refusés', () => {
   for (const panier of [[], null, [{ ...l, n: 0 }], [{ ...l, n: -1 }], [{ ...l, n: 1.5 }], [{ ...l, n: 21 }], [{ ...l, id: 'x' }], [{ ...l, couleur: 'x' }], [null], [l, l]]) refuse({ ...bon, panier });
   refuse({ ...bon, livraison: 'x' });
   refuse({ ...bon, codePostal: '1000' });               // gratuit réservé à 1435
+  refuse({ ...bon, commune: 'Bruxelles' });             // 1435 mais autre commune
+  refuse({ ...bon, codePostal: '1000', livraison: 'bpost-domicile' });   // Mont-Saint-Guibert mais autre code
+  assert.ok(preparerSession(lireCatalogue(), 'https://x.fr', { ...bon, commune: 'MONT SAINT GUIBERT' }));
   refuse({ ...bon, livraison: 'bpost-domicile' });      // 1435 : en main propre
   for (const faux of [{ rue: '' }, { commune: ' ' }, { codePostal: '' }, { codePostal: '14350' }, { codePostal: undefined }]) refuse({ ...bon, ...faux });
   refuse(null);

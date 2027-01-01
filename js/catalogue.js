@@ -10,7 +10,8 @@ const CATALOGUE = {
         "id": "main-propre",
         "nom": "Livraison en main propre à 1435",
         "prix": 0,
-        "codePostal": "1435"
+        "codePostal": "1435",
+        "commune": "Mont-Saint-Guibert"
       },
       {
         "id": "bpost-point",

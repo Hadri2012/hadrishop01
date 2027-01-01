@@ -223,6 +223,11 @@
   };
   let carte = false;   // vrai quand le serveur annonce que Stripe est configuré
   function totaliser() {
+    const local = modes().find(l => l.codePostal), commune = $('#commune');
+    if (local) commune.value = local.commune;              // commune imposée par le code postal
+    else if (commune.readOnly) commune.value = '';
+    commune.readOnly = !!local;
+    commune.setCustomValidity(codeValide($('#cp').value.trim()) ? erreurAdresse(BOUTIQUE, $('#cp').value.trim(), commune.value) : '');
     const choix = livraison(), ids = modes().map(l => l.id).join();
     if ($('#livraisons').dataset.ids !== ids) {   // ne redessine pas pendant une navigation au clavier
       $('#livraisons').dataset.ids = ids;
@@ -272,7 +277,7 @@
     if (e.target.name === 'livraison') modeChoisi = e.target.value;
     totaliser();
   });
-  $('#cp').addEventListener('input', totaliser);
+  for (const id of ['#cp', '#commune']) $(id).addEventListener('input', totaliser);
   $('#commande').addEventListener('submit', e => {
     e.preventDefault();
     if (e.submitter ? e.submitter.id === 'payer' : !$('#payer').hidden) return payer();

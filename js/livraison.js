@@ -17,6 +17,13 @@ function modesPour(boutique, cp) {
   return local.length ? local : boutique.livraisons.filter(l => !l.codePostal);
 }
 
+// La livraison locale n'existe que si le code postal ET la commune correspondent.
+const lettres = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+function erreurAdresse(boutique, cp, commune) {
+  const l = boutique.livraisons.find(l => l.codePostal && (l.codePostal === cp) !== (lettres(l.commune) === lettres(commune)));
+  return l ? `Le code postal ${l.codePostal} et la commune de ${l.commune} vont ensemble : vérifiez votre adresse.` : '';
+}
+
 // Poids du colis en grammes, emballage compris ; null si un poids manque.
 const poidsColis = (boutique, articles) => articles.every(a => a.produit.poids > 0)
   ? articles.reduce((s, a) => s + a.produit.poids * a.n, boutique.emballage) : null;
@@ -37,7 +44,7 @@ function offreLien(boutique, p) {
     nom: p.nom, prix: p.prix, couleurs: [...p.couleurs],
     max: tranche ? Math.min(20, Math.floor((tranche.max - boutique.emballage) / p.poids)) : 20,
     envois: tranche ? boutique.livraisons.filter(l => l.bpost).map(l => [l.nom, tranche[l.bpost]]) : [],
-    retrait: boutique.livraisons.filter(l => l.codePostal).map(l => [l.nom, l.prix, l.codePostal]),
+    retrait: boutique.livraisons.filter(l => l.codePostal).map(l => [l.nom, l.prix, `${l.codePostal} ${l.commune}`]),
   };
 }
 // Un lien n'est affiché que s'il correspond encore au catalogue.
