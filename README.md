@@ -39,6 +39,17 @@ La clé secrète ne doit jamais apparaître dans le code ni sur GitHub.
 Chaque paiement porte le nom, le mode de remise et le message du client dans ses métadonnées,
 et les articles avec leur couleur dans le détail de la session.
 
+## Page de gestion `/admin/`
+
+Objets, photos, prix, poids, couleurs, réglages et commandes payées, sans toucher au code.
+
+- Connexion avec un jeton GitHub limité à ce dépôt (Contents : Read and write). La page est publique, mais ne peut rien modifier sans lui.
+- Chaque publication est un commit ; GitHub Pages met ensuite le site à jour.
+- Les commandes sont lues dans Stripe avec une clé limitée en lecture seule (`rk_`). Aucune donnée de client n'est enregistrée dans ce dépôt public.
+- Le jeton et la clé restent dans l'onglet et disparaissent à sa fermeture.
+
+À chaque publication, `.github/workflows/liens.yml` recrée les liens de paiement si le secret de dépôt `STRIPE_SECRET_KEY` existe.
+
 ## Envoi bpost
 
 Les frais sont calculés selon le poids total (objets + `BOUTIQUE.emballage`), en supposant un seul colis.

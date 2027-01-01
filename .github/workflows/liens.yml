@@ -1,0 +1,44 @@
+name: Liens de paiement Stripe
+on:
+  push:
+    branches: [claude/trusting-hypatia-c6efis]
+    paths: [js/catalogue.js, js/livraison.js, liens-stripe.js, .github/workflows/liens.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: liens-stripe
+jobs:
+  liens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLE: ${{ secrets.STRIPE_SECRET_KEY }}
+    steps:
+      - if: env.CLE == ''
+        run: echo "::notice::Secret STRIPE_SECRET_KEY absent, aucun lien de paiement créé."
+      - if: env.CLE != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - if: env.CLE != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: env.CLE != ''
+        run: npm ci --ignore-scripts
+      - if: env.CLE != ''
+        run: npm run liens
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      - if: env.CLE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet js/liens.js && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Liens de paiement Stripe" js/liens.js
+          git pull --rebase && git push
+          # Un envoi fait par ce robot ne relance pas GitHub Pages : on le demande.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

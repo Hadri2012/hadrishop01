@@ -1,0 +1,54 @@
+header{background:#ffc921;flex-wrap:wrap}
+nav{display:flex;gap:4px}
+nav button,#quitter,.lien{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;font-weight:700}
+nav button:hover,#quitter:hover{background:rgb(21 25 58/.1)}
+nav [aria-current]{background:var(--encre)!important;color:#fff}
+main{padding-bottom:110px}
+main>section{max-width:1000px;margin-inline:auto;padding:36px var(--marge)}
+main h1{font-size:clamp(30px,4vw,44px)}
+main h2{font-size:24px;margin:40px 0 12px}
+form{display:grid;gap:8px;margin-top:20px}
+#connexion form,#form-stripe,#form-reglages{max-width:520px}
+form .bouton{justify-self:start;margin-top:8px}
+select{width:100%;min-height:46px;padding:9px 13px;border:2px solid #8a8fab;border-radius:10px;background:#fff;font:inherit;color:inherit}
+details{margin-top:20px;max-width:640px}
+summary{font-weight:700;cursor:pointer;line-height:44px}
+details ol{list-style:decimal;padding-left:22px;display:grid;gap:8px;margin-bottom:12px}
+.invisible{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
+.note,#etat-carte{color:var(--gris);margin-top:14px}
+#avis{max-width:none;padding:14px var(--marge);background:var(--bleu);color:#fff;font-weight:700}
+#avis.erreur{background:#b3200c}
+#liste{margin-top:18px}
+#liste li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--trait)}
+#liste .vue{width:72px}
+#liste b,#liste span{display:block}
+#liste span{color:var(--gris)}
+#liste .manque{color:#b3200c;font-weight:700}
+.actions{display:flex}
+.actions button{min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:22px;background:none;font-weight:700}
+.actions button:hover,.lien:hover{background:#eef0f8}
+.actions button:disabled{opacity:.25}
+#barre{position:fixed;inset:auto 0 0;display:flex;align-items:center;gap:12px;padding:14px var(--marge);background:var(--encre);color:#fff}
+#barre p{margin-right:auto;font-weight:700}
+#barre #publier{background:#ffc921;color:var(--encre)}
+#barre .second{color:#fff}
+#edition{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:18px;padding:26px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#apercu{background:#a5dbff}
+.case{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-weight:700}
+.case input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--bleu);min-height:0}
+.case small{display:block;font-weight:400;font-size:15px;color:var(--gris)}
+#erreur-objet{color:#b3200c;font-weight:700}
+#couleurs li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--trait)}
+#couleurs input[type=color]{width:56px;min-height:44px;padding:3px}
+#couleurs input[type=text]{width:160px}
+#couleurs label{font-weight:400}
+#nouvelle-couleur{margin-top:14px}
+#bloc-commandes{margin-top:20px}
+#liste-commandes li{padding:20px 0;border-bottom:2px solid var(--encre)}
+#liste-commandes h2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 8px}
+#liste-commandes p{white-space:pre-line;overflow-wrap:anywhere}
+#liste-commandes strong{font-size:18px}
+.essai{color:#b3200c}
+@media(max-width:640px){nav{display:flex;order:3;width:100%}nav button{padding:0 11px}#liste li{grid-template-columns:56px minmax(0,1fr)}#liste .vue{width:56px}.actions{grid-column:1/-1;justify-content:space-between}#barre{flex-wrap:wrap}#barre p{width:100%}#barre .bouton{flex:1}}
+[for=forme]{display:block;margin-top:10px}

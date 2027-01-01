@@ -30,7 +30,7 @@ export function parametresLien(offre, p, FILAMENTS, type, prixStripe, tarifs) {
 export async function synchroniser(stripe, catalogue, anciens) {
   const { BOUTIQUE, FILAMENTS, PRODUITS, offreLien, signature } = catalogue;
   if (BOUTIQUE.exemple && (await stripe.balance.retrieve()).livemode !== false)
-    throw new Error('Refusé : compte Stripe réel et catalogue d’exemple. Mettez vos vrais produits, puis BOUTIQUE.exemple à false.');
+    throw Object.assign(new Error('Aucun lien créé : compte Stripe réel et catalogue d’exemple. Mettez vos vrais produits, puis cochez « vrais objets » dans les réglages de /admin/.'), { exemple: true });
   const nouveaux = {}, perimes = [], tarifs = new Map();
   const tarif = async ([nom, prix]) => {
     const cle = nom + prix;
@@ -68,5 +68,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       `// Fichier créé par « npm run liens ». Ne pas modifier à la main.\nconst LIENS = ${JSON.stringify(nouveaux, null, 2)};\n`);
     for (const id of perimes) await stripe.paymentLinks.update(id, { active: false });
     console.log(`${Object.keys(nouveaux).length} produits avec lien, ${perimes.length} anciens liens désactivés.`);
-  } catch (e) { console.error(e.message); process.exit(1); }
+  } catch (e) { console.error(e.message); process.exit(e.exemple ? 0 : 1); }
 }

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://api.stripe.com; form-action 'none'; base-uri 'none'">
+<title>Hadrishop, gestion</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header>
+  <a class="marque" href="../">Hadrishop</a>
+  <nav id="onglets" hidden>
+    <button type="button" data-vue="objets" aria-current="page">Objets</button>
+    <button type="button" data-vue="commandes">Commandes</button>
+    <button type="button" data-vue="reglages">Réglages</button>
+  </nav>
+  <button type="button" id="quitter" hidden>Se déconnecter</button>
+</header>
+<p id="avis" role="status" hidden></p>
+
+<main>
+  <section id="connexion">
+    <h1>Gérer la boutique</h1>
+    <form id="form-connexion">
+      <input class="invisible" id="compte-nom" autocomplete="username" value="hadrishop-github" tabindex="-1" aria-hidden="true">
+      <label for="jeton">Jeton d’accès GitHub</label>
+      <input id="jeton" type="password" autocomplete="current-password" required placeholder="github_pat_…">
+      <button class="bouton">Se connecter</button>
+    </form>
+    <details>
+      <summary>Créer ce jeton (une seule fois)</summary>
+      <ol>
+        <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la création de jeton GitHub</a>.</li>
+        <li>« Repository access » : « Only select repositories », puis <b>hadrishop01</b> uniquement.</li>
+        <li>« Permissions », « Repository permissions » : <b>Contents</b>, « Read and write ». Rien d’autre.</li>
+        <li>Créez le jeton, copiez-le ici et laissez votre navigateur l’enregistrer comme un mot de passe.</li>
+      </ol>
+      <p>Il donne le droit de modifier la boutique : ne le partagez pas. Il reste dans cet onglet et disparaît à sa fermeture.</p>
+    </details>
+  </section>
+
+  <section id="objets" hidden>
+    <div class="tete"><h1>Objets</h1><button type="button" class="bouton" id="nouveau">Ajouter un objet</button></div>
+    <p id="etat-carte"></p>
+    <ul id="liste"></ul>
+  </section>
+
+  <section id="commandes" hidden>
+    <h1>Commandes payées</h1>
+    <form id="form-stripe">
+      <input class="invisible" id="compte-stripe" autocomplete="username" value="hadrishop-stripe" tabindex="-1" aria-hidden="true">
+      <label for="cle">Clé Stripe limitée, en lecture seule</label>
+      <input id="cle" type="password" autocomplete="current-password" required placeholder="rk_live_…">
+      <button class="bouton">Afficher les commandes</button>
+      <details>
+        <summary>Créer cette clé (une seule fois)</summary>
+        <ol>
+          <li>Ouvrez <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener">les clés API Stripe</a> et créez une clé <b>limitée</b> (« restricted key »).</li>
+          <li>Mettez « Read » à <b>Checkout Sessions</b>, et « None » au reste. Si Stripe répond qu’il manque un droit de lecture, ajoutez celui qu’il nomme.</li>
+          <li>Copiez la clé ici. Elle commence par <b>rk_</b> ; une clé <b>sk_</b> est refusée, car elle donne tous les droits.</li>
+        </ol>
+      </details>
+    </form>
+    <div id="bloc-commandes" hidden>
+      <p><button type="button" class="bouton second" id="actualiser">Actualiser</button></p>
+      <ul id="liste-commandes"></ul>
+      <button type="button" class="bouton second" id="suite" hidden>Commandes plus anciennes</button>
+    </div>
+    <p class="note">Les commandes envoyées par e-mail depuis le panier n’apparaissent pas ici : elles arrivent dans votre boîte mail et ne sont pas payées.</p>
+  </section>
+
+  <section id="reglages" hidden>
+    <h1>Réglages</h1>
+    <form id="form-reglages">
+      <label for="email">E-mail qui reçoit les commandes (visible par tous)</label>
+      <input id="email" type="email">
+      <label for="emballage">Poids de l’emballage, en grammes</label>
+      <input id="emballage" type="number" min="0" max="5000" step="1" required>
+      <label class="case"><input type="checkbox" id="vrais"> <span>Mes vrais objets et mes vrais prix sont en place<small>Retire la mention « catalogue d’exemple » et autorise les vrais paiements par carte.</small></span></label>
+    </form>
+    <h2>Couleurs de filament</h2>
+    <ul id="couleurs"></ul>
+    <button type="button" class="bouton second" id="nouvelle-couleur">Ajouter une couleur</button>
+    <h2>Recevoir un e-mail à chaque paiement réussi</h2>
+    <p>Activez la notification des paiements réussis dans <a href="https://dashboard.stripe.com/settings/user" target="_blank" rel="noopener">vos réglages Stripe</a>.</p>
+    <h2>Activer le paiement par carte</h2>
+    <p>Ajoutez votre clé Stripe dans <a href="https://github.com/Hadri2012/hadrishop01/settings/secrets/actions/new" target="_blank" rel="noopener">les secrets du dépôt GitHub</a>, sous le nom <b>STRIPE_SECRET_KEY</b>. Les liens de paiement sont ensuite créés à chaque publication.</p>
+  </section>
+</main>
+
+<div id="barre" hidden>
+  <p id="resume"></p>
+  <button type="button" class="second bouton" id="annuler">Tout annuler</button>
+  <button type="button" class="bouton" id="publier">Publier</button>
+</div>
+
+<dialog id="edition" aria-labelledby="titre-edition">
+  <button type="button" class="fermer" aria-label="Fermer">×</button>
+  <form id="form-objet">
+    <h2 id="titre-edition"></h2>
+    <div class="duo"><div id="apercu" class="vue"></div>
+      <div><label for="photo" class="bouton second">Choisir une photo</label><input id="photo" class="invisible" type="file" accept="image/*">
+      <button type="button" class="lien" id="sans-photo">Retirer la photo</button>
+      <label for="forme">Dessin affiché sans photo</label><select id="forme"></select></div></div>
+    <label for="o-nom">Nom</label><input id="o-nom" required maxlength="80">
+    <label for="categorie">Catégorie</label><input id="categorie" required maxlength="30" list="categories"><datalist id="categories"></datalist>
+    <div class="duo">
+      <div><label for="prix">Prix, en euros</label><input id="prix" type="number" min="0.5" max="10000" step="0.01" required inputmode="decimal"></div>
+      <div><label for="poids">Poids, en grammes</label><input id="poids" type="number" min="1" max="30000" step="1" inputmode="numeric"></div>
+    </div>
+    <div class="duo">
+      <div><label for="dimensions">Dimensions</label><input id="dimensions" maxlength="60" placeholder="12 × 12 × 20 cm"></div>
+      <div><label for="matiere">Matière</label><input id="matiere" maxlength="40" placeholder="PLA"></div>
+    </div>
+    <label for="description">Description</label><textarea id="description" rows="3" maxlength="600"></textarea>
+    <fieldset><legend>Couleurs proposées</legend><div id="o-couleurs" class="bobines"></div></fieldset>
+    <label class="case"><input type="checkbox" id="disponible"> <span>Disponible à la vente</span></label>
+    <p id="erreur-objet" role="alert"></p>
+    <button class="bouton">Valider</button>
+  </form>
+</dialog>
+
+<script src="../js/formes.js"></script>
+<script src="../js/livraison.js"></script>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

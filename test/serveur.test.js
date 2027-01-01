@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import Stripe from 'stripe';
 import { synchroniser } from '../liens-stripe.js';
+import { analyserCatalogue, ecrireCatalogue, erreursCatalogue, identifiant } from '../admin/format.js';
 import { creerServeur, lireCatalogue, preparerSession } from '../serveur.js';
 
 const catalogue = lireCatalogue();
@@ -51,6 +52,16 @@ test('les liens Stripe suivent le catalogue et refusent les exemples en réel', 
   assert.equal(appels.filter(x => x[0] === 'lien').length, 2);
   assert.deepEqual(b.perimes, a.nouveaux.fusee.ids);
 });
+test('la page de gestion relit ce qu’elle écrit et refuse les erreurs', () => {
+  const { BOUTIQUE, FILAMENTS, PRODUITS } = lireCatalogue(), formes = PRODUITS.map(p => p.forme);
+  const c = JSON.parse(JSON.stringify({ BOUTIQUE, FILAMENTS, PRODUITS }));
+  c.PRODUITS[0].description = 'Piège : "; const CATALOGUE = ${1} </script> é\n\\';
+  assert.deepEqual(analyserCatalogue(ecrireCatalogue(c)), c);
+  assert.deepEqual(erreursCatalogue(c, formes), []);
+  assert.equal(identifiant('Éléphant à bascule !', ['elephant-a-bascule']), 'elephant-a-bascule-2');
+  for (const faux of [{ prix: 0 }, { prix: 1.999 }, { prix: null }, { poids: 1.5 }, { couleurs: [] }, { couleurs: ['x'] }, { photo: '../x.jpg' }, { nom: '' }, { id: 'toupie' }])
+    assert.ok(erreursCatalogue({ ...c, PRODUITS: [{ ...c.PRODUITS[0], ...faux }, c.PRODUITS[1]] }, formes).length, JSON.stringify(faux));
+});
 test('les paniers invalides sont refusés', () => {
   const l = bon.panier[0], refuse = c => assert.throws(() => preparerSession(catalogue, '', c));
   for (const panier of [[], null, [{ ...l, n: 0 }], [{ ...l, n: -1 }], [{ ...l, n: 1.5 }], [{ ...l, n: 21 }], [{ ...l, id: 'x' }], [{ ...l, couleur: 'x' }], [null], [l, l]]) refuse({ ...bon, panier });
@@ -83,5 +94,6 @@ test('serveur complet, avec un faux Stripe', async t => {
   assert.deepEqual(await (await fetch(u + '/api/paiement?id=cs_test_2')).json(), { paye: false });
   assert.equal((await fetch(u + '/api/paiement?id=../x')).status, 400);
   assert.equal((await fetch(u + '/')).status, 200);
+  assert.equal((await fetch(u + '/admin')).status, 200);
   for (const p of ['/.env', '/serveur.js', '/package.json', '/js/..%2f.env', '/js/%2e%2e/serveur.js', '/photos/x.jpg', '/%zz']) assert.equal((await fetch(u + p)).status, 404, p);
 });

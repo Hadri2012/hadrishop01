@@ -104,9 +104,10 @@ export function creerServeur({ catalogue, site, stripe }) {
         return json(200, { paye: session.payment_status === 'paid' });
       }
 
-      const chemin = pathname === '/' ? '/index.html' : decodeURIComponent(pathname);
+      if (pathname === '/admin') { res.writeHead(302, { Location: '/admin/' }); return res.end(); }
+      const chemin = pathname.endsWith('/') ? pathname + 'index.html' : decodeURIComponent(pathname);
       const type = TYPES[extname(chemin).toLowerCase()];
-      if (!type || !/^\/(index\.html|(css|js|fonts|photos)\/[\w-][\w.-]*)$/.test(chemin)) return json(404, { erreur: 'Page introuvable.' });
+      if (!type || !/^\/((admin\/)?index\.html|(admin|css|js|fonts|photos)\/[\w-][\w.-]*)$/.test(chemin)) return json(404, { erreur: 'Page introuvable.' });
       const contenu = await readFile(join(RACINE, chemin));
       res.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' });
       res.end(contenu);
