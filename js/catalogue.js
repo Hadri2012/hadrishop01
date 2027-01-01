@@ -5,7 +5,7 @@
 const BOUTIQUE = {
   // Adresse qui reçoit les commandes. Elle sera visible par tous les visiteurs.
   // Tant qu'elle est vide, le client peut seulement copier son récapitulatif.
-  email: '',
+  email: 'wolkhadrien@gmail.com',
 
   // Affiche la mention « catalogue d'exemple ». Passez à false une fois
   // vos vrais produits et vos vrais prix renseignés.
