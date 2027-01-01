@@ -121,9 +121,10 @@ input:not([type=radio]),textarea{width:100%;min-height:46px;padding:9px 13px;bor
 .pas button:disabled{opacity:.3}
 .pas output{min-width:24px;text-align:center;font-weight:700}
 #commande{display:grid;gap:8px;margin-top:20px}
-.choix{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
-.choix input{width:20px;height:20px;margin:0;accent-color:var(--bleu)}
-.choix span:last-child{margin-left:auto;color:var(--gris)}
+.choix{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:400}
+.choix input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--bleu)}
+.choix span{line-height:1.3}
+.choix span:last-child{flex:none;margin-left:auto;color:var(--gris)}
 .total{display:flex;justify-content:space-between;gap:16px;padding-block:12px;border-top:3px solid;font-size:19px}
 .total b{text-align:right}
 #commande>.bouton{margin-top:10px}

@@ -134,7 +134,7 @@
     $('#ajouter').disabled = epuise;
     $('#ajouter').textContent = epuise ? 'Épuisé' : 'Ajouter au panier';
     const lien = LIENS[p.id], valable = !epuise && lien?.signature === signature(BOUTIQUE, p);
-    const boutons = valable ? [['envoi', 'Avec envoi bpost'], ['retrait', 'Avec remise en main propre à 1435']]
+    const boutons = valable ? [['envoi', 'Avec envoi bpost'], ['retrait', 'Avec remise à 1435']]
       .filter(([k]) => lien[k]?.startsWith('https://buy.stripe.com/')) : [];
     $('#direct').hidden = !boutons.length;
     $('#direct-liens').innerHTML = boutons.map(([k, t]) => `<a class="bouton second" href="${ech(lien[k])}">${t}</a>`).join('');
