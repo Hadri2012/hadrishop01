@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import Stripe from 'stripe';
 import { synchroniser } from '../liens-stripe.js';
 import { analyserCatalogue, ecrireCatalogue, erreursCatalogue, identifiant } from '../admin/format.js';
+import { versionner } from '../version.js';
 import { creerServeur, lireCatalogue, preparerSession } from '../serveur.js';
 
 const catalogue = lireCatalogue();
@@ -104,4 +105,10 @@ test('serveur complet, avec un faux Stripe', async t => {
   assert.equal((await fetch(u + '/')).status, 200);
   assert.equal((await fetch(u + '/admin')).status, 200);
   for (const p of ['/.env', '/serveur.js', '/package.json', '/js/..%2f.env', '/js/%2e%2e/serveur.js', '/photos/x.jpg', '/%zz']) assert.equal((await fetch(u + p)).status, 404, p);
+});
+test('les pages demandent la bonne version des fichiers', () => {
+  for (const [f, avant, apres] of versionner()) {
+    assert.ok(avant === apres, `${f} : lancez « npm run version-site »`);
+    assert.match(apres, /\?v=\w{10}/);
+  }
 });

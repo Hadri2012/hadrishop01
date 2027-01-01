@@ -1,5 +1,5 @@
 // Page de gestion. Aucun secret ici : sans le jeton GitHub du propriétaire, elle ne peut rien modifier.
-import { analyserCatalogue, ecrireCatalogue, erreursCatalogue, identifiant } from './format.js';
+import { analyserCatalogue, ecrireCatalogue, erreursCatalogue, identifiant } from './format.js?v=e43bdab7c7';
 
 const DEPOT = 'Hadri2012/hadrishop01', BRANCHE = 'claude/trusting-hypatia-c6efis', FICHIER = 'js/catalogue.js';
 // Ces noms servent déjà d'ancres ou d'identifiants dans la page de la boutique.

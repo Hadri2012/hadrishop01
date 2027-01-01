@@ -39,6 +39,10 @@ La clé secrète ne doit jamais apparaître dans le code ni sur GitHub.
 Chaque paiement porte le nom, le mode de remise et le message du client dans ses métadonnées,
 et les articles avec leur couleur dans le détail de la session.
 
+## Modifier le code
+
+Après toute modification du HTML, du CSS ou du JavaScript : `npm run version-site`, puis `npm test`. Les fichiers reçoivent un numéro de version, sinon les navigateurs mélangent anciens et nouveaux fichiers pendant 10 minutes. Inutile pour une publication depuis `/admin/`.
+
 ## Page de gestion `/admin/`
 
 Objets, photos, prix, poids, couleurs, réglages et commandes payées, sans toucher au code.

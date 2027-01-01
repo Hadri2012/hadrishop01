@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env lancer.js",
     "liens": "node --env-file-if-exists=.env liens-stripe.js",
+    "version-site": "node version.js",
     "test": "node --test"
   },
   "dependencies": {
