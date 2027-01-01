@@ -33,7 +33,7 @@ Les produits, prix, dimensions et modes de remise fournis sont **des exemples**.
 4. **À faire avant d'ouvrir la boutique :** un achat complet avec la clé de test. L'intégration n'a été
    vérifiée qu'avec un Stripe simulé et le schéma officiel de l'API, jamais avec un vrai paiement de test.
    Contrôlez le montant, le retour sur le site, le panier vidé et la commande dans le tableau de bord.
-5. Passez à la clé réelle en dernier. Le serveur la refuse tant que `BOUTIQUE.exemple` vaut `true`.
+5. Passez à la clé réelle en dernier. Tant que `BOUTIQUE.exemple` vaut `true`, le serveur l'ignore et le paiement reste désactivé.
 
 La clé secrète ne doit jamais apparaître dans le code ni sur GitHub.
 Chaque paiement porte le nom, le mode de remise et le message du client dans ses métadonnées,
