@@ -43,7 +43,7 @@
     <ol>
       <li><h3>Remplissez le panier</h3><p>Choisissez l’objet, la couleur du filament et la quantité.</p></li>
       <li><h3 id="titre-2">Envoyez le récapitulatif</h3><p id="etape-2">Le panier prépare un message avec le détail et le total. Vous l’envoyez par e-mail.</p></li>
-      <li><h3 id="titre-3">Attendez la réponse</h3><p id="etape-3">Le paiement, le délai et la remise se règlent dans la réponse. Rien n’est débité sur ce site.</p></li>
+      <li><h3 id="titre-3">Attendez la réponse</h3><p id="etape-3">Le paiement et le délai se règlent dans la réponse. Livraison gratuite en main propre à 1435, par bpost ailleurs en Belgique.</p></li>
     </ol>
   </section>
 </main>
@@ -69,8 +69,10 @@
     </div>
     <div id="direct" hidden>
       <b>Payer cet objet par carte</b>
-      <div id="direct-liens"></div>
-      <small>La couleur et la quantité se choisissent sur la page de paiement Stripe.</small>
+      <label for="direct-cp">Votre code postal en Belgique</label>
+      <input id="direct-cp" autocomplete="postal-code" inputmode="numeric" maxlength="4">
+      <div id="direct-liens" aria-live="polite"></div>
+      <small>L’adresse, la couleur et la quantité se remplissent sur la page de paiement Stripe.</small>
     </div>
   </form>
 </dialog>
@@ -81,12 +83,17 @@
   <p id="vide">Votre panier est vide. Choisissez un objet dans le catalogue pour commencer.</p>
   <ul id="lignes"></ul>
   <form id="commande">
-    <fieldset><legend>Remise</legend><div id="livraisons"></div></fieldset>
-    <p class="total"><span>Total</span><b id="total"></b></p>
     <label for="nom">Nom</label><input id="nom" autocomplete="name" required maxlength="80">
     <label for="courriel">E-mail</label><input id="courriel" type="email" autocomplete="email" required>
-    <div id="bloc-adresse" hidden><label for="adresse" id="titre-adresse"></label><textarea id="adresse" rows="3" maxlength="300" autocomplete="street-address"></textarea></div>
+    <label for="rue">Rue et numéro</label><input id="rue" autocomplete="address-line1" required maxlength="150">
+    <div class="lieu">
+      <div><label for="cp">Code postal</label><input id="cp" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{3}" maxlength="4" title="Code postal belge à 4 chiffres" required></div>
+      <div><label for="commune">Commune</label><input id="commune" autocomplete="address-level2" required maxlength="80"></div>
+    </div>
+    <fieldset><legend>Livraison en Belgique</legend><div id="livraisons" aria-live="polite"></div></fieldset>
+    <div id="bloc-point" hidden><label for="point">Point bpost souhaité (facultatif)</label><input id="point" maxlength="120"></div>
     <label for="message">Message (facultatif)</label><textarea id="message" rows="2" maxlength="500"></textarea>
+    <p class="total"><span>Total</span><b id="total"></b></p>
     <button class="bouton" id="payer" hidden>Payer par carte</button>
     <p id="etat" role="alert"></p>
     <button class="bouton" id="preparer">Préparer ma commande</button>

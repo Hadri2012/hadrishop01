@@ -17,13 +17,15 @@ export function parametresLien(offre, p, FILAMENTS, type, prixStripe, tarifs) {
         dropdown: { options: offre.couleurs.map(c => ({ value: c, label: FILAMENTS[c].nom })) } },
       ...(type === 'envoi' ? [{ key: 'pointbpost', label: { type: 'custom', custom: 'Point bpost souhaité (si point d’enlèvement)' }, type: 'text', optional: true }] : []),
     ],
-    ...(type === 'envoi' ? {
-      shipping_address_collection: { allowed_countries: ['BE'] },
-      shipping_options: tarifs.map(shipping_rate => ({ shipping_rate })),
-    } : { custom_text: { submit: { message: `${offre.retrait[0]}. Le rendez-vous est fixé par e-mail.` } }, phone_number_collection: { enabled: true } }),
+    shipping_address_collection: { allowed_countries: ['BE'] },
+    shipping_options: tarifs.map(shipping_rate => ({ shipping_rate })),
+    ...(type === 'retrait' && {
+      custom_text: { shipping_address: { message: `Livraison réservée au code postal ${offre.retrait[0][2]}. Le rendez-vous est fixé par e-mail.` } },
+      phone_number_collection: { enabled: true },
+    }),
     after_completion: { type: 'hosted_confirmation', hosted_confirmation: { custom_message: 'Merci, votre commande est enregistrée. Vous serez contacté par e-mail.' } },
     metadata: { produit: p.id, remise: type },
-    payment_intent_data: { description: `${p.nom} (${type === 'envoi' ? 'envoi bpost' : offre.retrait[0]})`, metadata: { produit: p.id, remise: type } },
+    payment_intent_data: { description: `${p.nom} (${type === 'envoi' ? 'envoi bpost' : offre.retrait[0][0]})`, metadata: { produit: p.id, remise: type } },
   };
 }
 
@@ -45,9 +47,10 @@ export async function synchroniser(stripe, catalogue, anciens) {
     const offre = offreLien(BOUTIQUE, p), entree = { signature: s, ids: [] };
     const prix = (await stripe.prices.create({ currency: 'eur', unit_amount: centimes(p.prix), product_data: { name: p.nom } })).id;
     for (const type of ['envoi', 'retrait']) {
-      if (!(type === 'envoi' ? offre.envois : offre.retrait).length) continue;
+      const modes = type === 'envoi' ? offre.envois : offre.retrait;
+      if (!modes.length) continue;
       const ids = [];
-      if (type === 'envoi') for (const e of offre.envois) ids.push(await tarif(e));
+      for (const e of modes) ids.push(await tarif(e));
       const lien = await stripe.paymentLinks.create(parametresLien(offre, p, FILAMENTS, type, prix, ids));
       entree[type] = lien.url; entree.ids.push(lien.id);
     }

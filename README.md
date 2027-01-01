@@ -50,7 +50,13 @@ Objets, photos, prix, poids, couleurs, réglages et commandes payées, sans touc
 
 À chaque publication, `.github/workflows/liens.yml` recrée les liens de paiement si le secret de dépôt `STRIPE_SECRET_KEY` existe.
 
-## Envoi bpost
+## Livraison
+
+L'adresse est toujours demandée. Le code postal décide : 1435 (`codePostal` dans `js/catalogue.js`) donne la livraison gratuite en main propre, tout autre code belge donne bpost.
+
+Avec les liens Stripe, le site choisit le lien selon le code postal, mais Stripe ne peut pas refuser une autre adresse ensuite : `/admin/` signale ces commandes.
+
+### Envoi bpost
 
 Les frais sont calculés selon le poids total (objets + `BOUTIQUE.emballage`), en supposant un seul colis.
 Les tarifs sont dans `js/livraison.js` : Belgique, étiquette achetée en ligne, offre Standard, 2027.
@@ -62,7 +68,7 @@ bpost les change en général chaque 1er janvier. Le volume du colis n'est pas c
 npm run liens
 ```
 
-La commande crée deux liens Stripe par produit (envoi bpost, remise à 1435) et les écrit dans `js/liens.js`.
+La commande crée deux liens Stripe par produit (envoi bpost, livraison à 1435) et les écrit dans `js/liens.js`.
 À relancer après tout changement de prix, de couleur, de poids ou de tarif bpost : un lien dépassé n'est plus affiché.
 Elle refuse un compte réel tant que `BOUTIQUE.exemple` vaut `true`.
 

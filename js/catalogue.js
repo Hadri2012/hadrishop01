@@ -8,8 +8,9 @@ const CATALOGUE = {
     "livraisons": [
       {
         "id": "main-propre",
-        "nom": "Remise en main propre à 1435 (Belgique)",
-        "prix": 0
+        "nom": "Livraison en main propre à 1435",
+        "prix": 0,
+        "codePostal": "1435"
       },
       {
         "id": "bpost-point",

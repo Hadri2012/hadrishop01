@@ -9,6 +9,14 @@ const BPOST = [
   { max: 10000, point: 6.20, domicile: 9.00 },
 ];
 
+const codeValide = cp => /^[1-9]\d{3}$/.test(cp);   // code postal belge
+// Le code postal décide : la livraison locale si elle existe, sinon bpost.
+function modesPour(boutique, cp) {
+  if (!codeValide(cp)) return [];
+  const local = boutique.livraisons.filter(l => l.codePostal === cp);
+  return local.length ? local : boutique.livraisons.filter(l => !l.codePostal);
+}
+
 // Poids du colis en grammes, emballage compris ; null si un poids manque.
 const poidsColis = (boutique, articles) => articles.every(a => a.produit.poids > 0)
   ? articles.reduce((s, a) => s + a.produit.poids * a.n, boutique.emballage) : null;
@@ -29,7 +37,7 @@ function offreLien(boutique, p) {
     nom: p.nom, prix: p.prix, couleurs: [...p.couleurs],
     max: tranche ? Math.min(20, Math.floor((tranche.max - boutique.emballage) / p.poids)) : 20,
     envois: tranche ? boutique.livraisons.filter(l => l.bpost).map(l => [l.nom, tranche[l.bpost]]) : [],
-    retrait: boutique.livraisons.filter(l => !l.bpost && l.prix === 0).map(l => l.nom),
+    retrait: boutique.livraisons.filter(l => l.codePostal).map(l => [l.nom, l.prix, l.codePostal]),
   };
 }
 // Un lien n'est affiché que s'il correspond encore au catalogue.
