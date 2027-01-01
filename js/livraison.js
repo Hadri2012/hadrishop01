@@ -10,7 +10,7 @@ const BPOST = [
 ];
 
 const codeValide = cp => /^[1-9]\d{3}$/.test(cp);   // code postal belge
-// Le code postal décide : la livraison locale si elle existe, sinon bpost.
+// Le code postal décide : la livraison locale si elle existe, sinon les transporteurs.
 function modesPour(boutique, cp) {
   if (!codeValide(cp)) return [];
   const local = boutique.livraisons.filter(l => l.codePostal === cp);
@@ -21,7 +21,8 @@ function modesPour(boutique, cp) {
 const poidsColis = (boutique, articles) => articles.every(a => a.produit.poids > 0)
   ? articles.reduce((s, a) => s + a.produit.poids * a.n, boutique.emballage) : null;
 
-// Frais en euros, ou null s'ils sont à confirmer (poids inconnu ou plus de 10 kg).
+// Frais en euros, ou null s'ils sont à confirmer (bpost : poids inconnu ou plus de 10 kg ;
+// DHL : prix fixe, saisi dans /admin/, null tant qu'il n'est pas renseigné).
 function fraisEnvoi(boutique, mode, articles) {
   if (!mode.bpost) return mode.prix ?? null;
   const g = poidsColis(boutique, articles);
@@ -36,7 +37,8 @@ function offreLien(boutique, p) {
   return {
     nom: p.nom, prix: p.prix, couleurs: [...p.couleurs],
     max: tranche ? Math.min(20, Math.floor((tranche.max - boutique.emballage) / p.poids)) : 20,
-    envois: tranche ? boutique.livraisons.filter(l => l.bpost).map(l => [l.nom, tranche[l.bpost]]) : [],
+    envois: boutique.livraisons.filter(l => !l.codePostal)
+      .map(l => [l.nom, l.bpost ? tranche && tranche[l.bpost] : l.prix]).filter(e => typeof e[1] === 'number'),
     retrait: boutique.livraisons.filter(l => l.codePostal).map(l => [l.nom, l.prix, l.codePostal]),
   };
 }

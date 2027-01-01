@@ -30,6 +30,14 @@ test('les frais bpost suivent le poids du colis', () => {
   assert.equal(montant(9000, 'main-propre', 20), 0);
   assert.throws(() => port(9801, 'bpost-point'), /à confirmer/);
   assert.throws(() => port(undefined, 'bpost-point'), /à confirmer/);
+  // DHL : à confirmer tant que le prix manque, puis prix fixe
+  const dhl = c.BOUTIQUE.livraisons.find(l => l.id === 'dhl');
+  assert.equal(dhl.prix, null);
+  assert.throws(() => port(100, 'dhl'), /à confirmer/);
+  assert.equal(c.offreLien(c.BOUTIQUE, f).envois.length, 2);
+  dhl.prix = 11.5;
+  assert.equal(montant(100, 'dhl'), 1150);
+  assert.deepEqual([...c.offreLien(c.BOUTIQUE, f).envois[2]], [dhl.nom, 11.5]);
   assert.match(port(100, 'bpost-point').metadata.adresse, /^Rue Test 1, 1000 /);
 });
 test('les liens Stripe suivent le catalogue et refusent les exemples en réel', async () => {

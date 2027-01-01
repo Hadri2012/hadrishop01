@@ -113,7 +113,7 @@
     const cp = $('#direct-cp').value.trim(), local = modesPour(BOUTIQUE, cp).some(l => l.codePostal);
     const url = codeValide(cp) ? lienCourant?.[local ? 'retrait' : 'envoi'] : '';
     $('#direct-liens').innerHTML = url?.startsWith('https://buy.stripe.com/')
-      ? `<a class="bouton second" href="${ech(url)}">${local ? 'Payer, livraison gratuite' : 'Payer, avec envoi bpost'}</a>`
+      ? `<a class="bouton second" href="${ech(url)}">${local ? 'Payer, livraison gratuite' : 'Payer, avec envoi postal'}</a>`
       : codeValide(cp) ? 'Pas de paiement direct pour ce code postal : passez par le panier.' : '';
   }
   $('#direct-cp').addEventListener('input', lienDirect);
@@ -348,7 +348,7 @@
     $('#titre-2').textContent = 'Payez ou écrivez';
     $('#etape-2').textContent = 'Payez par carte sur la page sécurisée de Stripe, ou envoyez votre commande par e-mail.';
     $('#titre-3').textContent = 'Recevez votre objet';
-    $('#etape-3').textContent = 'En main propre et gratuitement à 1435, par bpost ailleurs en Belgique.';
+    $('#etape-3').textContent = 'En main propre et gratuitement à 1435, par bpost ou DHL ailleurs en Belgique.';
     totaliser();
   }
 

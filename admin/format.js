@@ -22,6 +22,7 @@ export function erreursCatalogue({ BOUTIQUE, FILAMENTS, PRODUITS }, formes) {
   const e = [], ids = new Set();
   if (BOUTIQUE.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(BOUTIQUE.email)) e.push('L’adresse e-mail n’est pas valide.');
   if (!Number.isInteger(BOUTIQUE.emballage) || BOUTIQUE.emballage < 0) e.push('Le poids de l’emballage doit être un nombre entier de grammes.');
+  for (const l of BOUTIQUE.livraisons) if (l.prix != null && !(centimesExacts(l.prix) && l.prix >= 0)) e.push(`${l.nom} : prix invalide.`);
   for (const [k, f] of Object.entries(FILAMENTS)) {
     if (!/^[a-z0-9]+$/.test(k) || !f.nom) e.push(`Couleur « ${k} » : nom manquant.`);
     if (![f.teinte, f.fond].every(c => /^#[0-9a-f]{6}$/i.test(c))) e.push(`Couleur « ${f.nom} » : teinte invalide.`);
