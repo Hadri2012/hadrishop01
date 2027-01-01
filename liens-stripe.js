@@ -25,7 +25,7 @@ export function parametresLien(offre, p, FILAMENTS, type, prixStripe, tarifs) {
     }),
     after_completion: { type: 'hosted_confirmation', hosted_confirmation: { custom_message: 'Merci, votre commande est enregistrée. Vous serez contacté par e-mail.' } },
     metadata: { produit: p.id, remise: type },
-    payment_intent_data: { description: `${p.nom} (${type === 'envoi' ? 'envoi postal' : offre.retrait[0][0]})`, metadata: { produit: p.id, remise: type } },
+    payment_intent_data: { description: `${p.nom} (${type === 'envoi' ? 'envoi bpost' : offre.retrait[0][0]})`, metadata: { produit: p.id, remise: type } },
   };
 }
 

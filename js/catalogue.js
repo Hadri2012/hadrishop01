@@ -27,14 +27,6 @@ const CATALOGUE = {
         "pays": [
           "BE"
         ]
-      },
-      {
-        "id": "dhl",
-        "nom": "DHL, à domicile en Belgique",
-        "prix": null,
-        "pays": [
-          "BE"
-        ]
       }
     ]
   },

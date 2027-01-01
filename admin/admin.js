@@ -121,7 +121,6 @@ function rafraichir() {
 
   $('#email').value = c.BOUTIQUE.email;
   $('#emballage').value = c.BOUTIQUE.emballage;
-  $('#dhl').value = dhl()?.prix ?? '';
   $('#vrais').checked = !c.BOUTIQUE.exemple;
   afficherCouleurs();
   barre();
@@ -206,12 +205,10 @@ $('#form-objet').addEventListener('submit', e => {
 });
 
 // ── Réglages ───────────────────────────────────────────────
-const dhl = () => c.BOUTIQUE.livraisons.find(l => l.id === 'dhl');
 $('#form-reglages').addEventListener('submit', e => e.preventDefault());
 $('#form-reglages').addEventListener('input', () => {
   c.BOUTIQUE.email = $('#email').value.trim();
   c.BOUTIQUE.emballage = $('#emballage').value === '' ? null : Number($('#emballage').value);
-  if (dhl()) dhl().prix = $('#dhl').value === '' ? null : Number($('#dhl').value);
   c.BOUTIQUE.exemple = !$('#vrais').checked;
   barre();
 });
