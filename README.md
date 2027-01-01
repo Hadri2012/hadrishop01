@@ -28,7 +28,7 @@ Les produits, prix, dimensions et modes de remise fournis sont **des exemples**.
 ## Activer le paiement
 
 1. Copiez `.env.exemple` en `.env` et mettez-y votre clé secrète **de test** (`sk_test_…`).
-2. Donnez un prix à l'envoi postal dans `BOUTIQUE.livraisons`, sinon ce mode reste réservé à l'e-mail.
+2. Indiquez le `poids` réel de chaque produit, sinon les frais bpost restent « à confirmer ».
 3. En ligne, définissez `STRIPE_SECRET_KEY` et `URL_SITE` dans les variables de l'hébergeur.
 4. **À faire avant d'ouvrir la boutique :** un achat complet avec la clé de test. L'intégration n'a été
    vérifiée qu'avec un Stripe simulé et le schéma officiel de l'API, jamais avec un vrai paiement de test.
@@ -38,6 +38,25 @@ Les produits, prix, dimensions et modes de remise fournis sont **des exemples**.
 La clé secrète ne doit jamais apparaître dans le code ni sur GitHub.
 Chaque paiement porte le nom, le mode de remise et le message du client dans ses métadonnées,
 et les articles avec leur couleur dans le détail de la session.
+
+## Envoi bpost
+
+Les frais sont calculés selon le poids total (objets + `BOUTIQUE.emballage`), en supposant un seul colis.
+Les tarifs sont dans `js/livraison.js` : Belgique, étiquette achetée en ligne, offre Standard, 2027.
+bpost les change en général chaque 1er janvier. Le volume du colis n'est pas contrôlé.
+
+## Liens de paiement (site sans serveur, comme GitHub Pages)
+
+```bash
+npm run liens
+```
+
+La commande crée deux liens Stripe par produit (envoi bpost, remise à 1435) et les écrit dans `js/liens.js`.
+À relancer après tout changement de prix, de couleur, de poids ou de tarif bpost : un lien dépassé n'est plus affiché.
+Elle refuse un compte réel tant que `BOUTIQUE.exemple` vaut `true`.
+
+Pour recevoir un e-mail à chaque paiement réussi : Stripe, réglages personnels, notifications par e-mail
+(https://dashboard.stripe.com/settings/user).
 
 ## Ce que le site ne fait pas
 

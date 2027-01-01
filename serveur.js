@@ -15,16 +15,17 @@ const TYPES = {
 };
 
 export const lireCatalogue = () =>
-  vm.runInNewContext(readFileSync(join(RACINE, 'js/catalogue.js'), 'utf8') + ';({ BOUTIQUE, FILAMENTS, PRODUITS })');
+  vm.runInNewContext(['catalogue', 'livraison', 'liens'].map(f => readFileSync(join(RACINE, `js/${f}.js`), 'utf8')).join('\n')
+    + ';({ BOUTIQUE, FILAMENTS, PRODUITS, LIENS, fraisEnvoi, offreLien, signature })');
 
 class Refus extends Error {}
 const centimes = euros => Math.round(euros * 100);
 const court = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
 // Transforme un panier reçu en paramètres de session Stripe Checkout.
-export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS }, site, corps) {
+export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS, fraisEnvoi }, site, corps) {
   if (!Array.isArray(corps?.panier) || !corps.panier.length || corps.panier.length > 100) throw new Refus('Panier vide ou invalide.');
-  const vus = new Set();
+  const vus = new Set(), articles = [];
   const line_items = corps.panier.map(l => {
     const p = PRODUITS.find(p => p.id === l?.id);
     if (!p || !p.couleurs.includes(l.couleur)) throw new Refus('Un article du panier n’existe plus.');
@@ -33,6 +34,7 @@ export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS }, site, corps) 
     const cle = `${p.id}/${l.couleur}`;
     if (vus.has(cle)) throw new Refus('Panier invalide.');
     vus.add(cle);
+    articles.push({ produit: p, n: l.n });
     return {
       quantity: l.n,
       price_data: {
@@ -44,12 +46,15 @@ export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS }, site, corps) 
   });
   const mode = BOUTIQUE.livraisons.find(l => l.id === corps.livraison);
   if (!mode) throw new Refus('Mode de remise inconnu.');
-  if (mode.prix === null) throw new Refus('Les frais de ce mode de remise sont à confirmer : commandez par e-mail.');
+  const frais = fraisEnvoi(BOUTIQUE, mode, articles);
+  if (frais === null) throw new Refus('Les frais de ce mode de remise sont à confirmer : commandez par e-mail.');
 
   const metadata = { remise: mode.nom };
   const nom = court(corps.nom, 80), message = court(corps.message, 500), email = court(corps.email, 254);
   if (nom) metadata.nom = nom;
   if (message) metadata.message = message;
+  const adresse = court(corps.adresse, 500);
+  if (adresse) metadata.adresse = adresse;
   return {
     mode: 'payment',
     locale: 'fr',
@@ -58,7 +63,7 @@ export function preparerSession({ BOUTIQUE, FILAMENTS, PRODUITS }, site, corps) 
     payment_intent_data: { metadata },   // visible aussi sur la page du paiement
     ...(email && { customer_email: email }),
     shipping_options: [{ shipping_rate_data: {
-      type: 'fixed_amount', display_name: mode.nom, fixed_amount: { amount: centimes(mode.prix), currency: 'eur' },
+      type: 'fixed_amount', display_name: mode.nom, fixed_amount: { amount: centimes(frais), currency: 'eur' },
     } }],
     ...(mode.pays && { shipping_address_collection: { allowed_countries: [...mode.pays] } }),
     success_url: `${site}/?paiement={CHECKOUT_SESSION_ID}`,

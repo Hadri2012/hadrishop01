@@ -105,6 +105,10 @@ dt{color:var(--gris)}
 input:not([type=radio]),textarea{width:100%;min-height:46px;padding:9px 13px;border:2px solid #8a8fab;border-radius:10px;background:#fff}
 #quantite{width:76px}
 
+#direct{display:grid;gap:10px;padding-top:18px;border-top:1px solid var(--trait)}
+#direct-liens{display:grid;gap:10px}
+#direct small{font-size:14px;color:var(--gris)}
+
 #panier{width:min(460px,100vw);height:100dvh;max-height:none;margin:0 0 0 auto;padding:22px max(20px,4%) 32px;max-width:none}
 #vide{margin-top:20px}
 #lignes{margin-top:14px}

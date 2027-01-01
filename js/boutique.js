@@ -133,6 +133,11 @@
     $('#quantite').value = 1;
     $('#ajouter').disabled = epuise;
     $('#ajouter').textContent = epuise ? 'Épuisé' : 'Ajouter au panier';
+    const lien = LIENS[p.id], valable = !epuise && lien?.signature === signature(BOUTIQUE, p);
+    const boutons = valable ? [['envoi', 'Avec envoi bpost'], ['retrait', 'Avec remise en main propre à 1435']]
+      .filter(([k]) => lien[k]?.startsWith('https://buy.stripe.com/')) : [];
+    $('#direct').hidden = !boutons.length;
+    $('#direct-liens').innerHTML = boutons.map(([k, t]) => `<a class="bouton second" href="${ech(lien[k])}">${t}</a>`).join('');
     colorer(p.couleurs[0]);
     if (!fiche.open) fiche.showModal();
   }
@@ -198,22 +203,33 @@
     });
     totaliser();
   }
-  const livraison = () => BOUTIQUE.livraisons.find(l => l.id === $('input[name=livraison]:checked')?.value) ?? BOUTIQUE.livraisons[0];
-  const totalTexte = () => euros(sousTotal() + (livraison().prix ?? 0)) + (livraison().prix === null ? ' + frais d’envoi à confirmer' : '');
+  let modeChoisi = BOUTIQUE.livraisons[0].id;
+  const livraison = () => BOUTIQUE.livraisons.find(l => l.id === modeChoisi);
+  const frais = mode => fraisEnvoi(BOUTIQUE, mode, panier.map(l => ({ produit: produit(l.id), n: l.n })));
+  const totalTexte = () => euros(sousTotal() + (frais(livraison()) ?? 0)) + (frais(livraison()) === null ? ' + frais d’envoi à confirmer' : '');
   let carte = false;   // vrai quand le serveur annonce que Stripe est configuré
   function totaliser() {
+    for (const l of BOUTIQUE.livraisons) {
+      const f = frais(l);
+      $(`[data-frais="${l.id}"]`).textContent = f === null ? 'à confirmer' : f ? euros(f) : 'gratuit';
+    }
+    const envoi = !!livraison().bpost;
+    $('#bloc-adresse').hidden = !envoi;
+    $('#adresse').required = envoi;
+    $('#titre-adresse').textContent = livraison().bpost === 'point' ? 'Votre adresse et le point bpost souhaité' : 'Adresse de livraison en Belgique';
     $('#total').textContent = totalTexte();
     $('#recapitulatif').hidden = true;
     $('#etat').textContent = '';
-    const payable = carte && livraison().prix !== null;
+    const payable = carte && frais(livraison()) !== null;
     $('#payer').hidden = !payable;
     $('#preparer').classList.toggle('second', payable);
     $('#preparer').textContent = payable ? 'Commander par e-mail' : 'Préparer ma commande';
   }
 
+  // Les frais changent avec le contenu du panier : on redessine seulement les montants.
   $('#livraisons').innerHTML = BOUTIQUE.livraisons.map((l, i) => `
     <label class="choix"><input type="radio" name="livraison" id="livraison-${l.id}" value="${l.id}" ${i ? '' : 'checked'}>
-    <span>${ech(l.nom)}</span><span>${l.prix === null ? 'à confirmer' : l.prix ? euros(l.prix) : 'gratuit'}</span></label>`).join('');
+    <span>${ech(l.nom)}</span><span data-frais="${l.id}"></span></label>`).join('');
 
   $('#lignes').addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -238,7 +254,10 @@
   });
 
   // ── Commande : prépare un e-mail, n'envoie rien toute seule ──
-  $('#commande').addEventListener('change', totaliser);
+  $('#commande').addEventListener('change', e => {
+    if (e.target.name === 'livraison') modeChoisi = e.target.value;
+    totaliser();
+  });
   $('#commande').addEventListener('submit', e => {
     e.preventDefault();
     if (e.submitter ? e.submitter.id === 'payer' : !$('#payer').hidden) return payer();
@@ -246,8 +265,9 @@
     const texte = [
       'Bonjour, je souhaite commander :', '',
       ...panier.map(l => `- ${l.n} × ${produit(l.id).nom}, ${FILAMENTS[l.couleur].nom} : ${euros(produit(l.id).prix * l.n)}`), '',
-      `Remise : ${livraison().nom}`, `Total : ${totalTexte()}`, '',
+      `Remise : ${livraison().nom}${frais(livraison()) ? `, ${euros(frais(livraison()))}` : ''}`, `Total : ${totalTexte()}`, '',
       `Nom : ${v('#nom')}`, `E-mail : ${v('#courriel')}`,
+      ...(livraison().bpost ? [`Livraison : ${v('#adresse')}`] : []),
       ...(v('#message') ? ['', v('#message')] : []),
     ].join('\n');
     $('#texte').value = texte;
@@ -273,7 +293,7 @@
     try {
       const r = await fetch('api/paiement', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ panier, livraison: livraison().id, nom: $('#nom').value, email: $('#courriel').value, message: $('#message').value }),
+        body: JSON.stringify({ panier, livraison: livraison().id, nom: $('#nom').value, email: $('#courriel').value, message: $('#message').value, adresse: livraison().bpost ? $('#adresse').value : '' }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.erreur);
@@ -312,7 +332,7 @@
     $('#titre-2').textContent = 'Payez ou écrivez';
     $('#etape-2').textContent = 'Payez par carte sur la page sécurisée de Stripe, ou envoyez votre commande par e-mail.';
     $('#titre-3').textContent = 'Recevez votre objet';
-    $('#etape-3').textContent = 'En main propre ou par envoi postal, selon la remise choisie dans le panier.';
+    $('#etape-3').textContent = 'En main propre à 1435 ou par bpost, selon la remise choisie dans le panier.';
     totaliser();
   }
 

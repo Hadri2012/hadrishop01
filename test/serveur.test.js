@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import Stripe from 'stripe';
+import { synchroniser } from '../liens-stripe.js';
 import { creerServeur, lireCatalogue, preparerSession } from '../serveur.js';
 
 const catalogue = lireCatalogue();
@@ -14,17 +15,45 @@ test('le prix vient du catalogue, pas du navigateur', () => {
   assert.equal(s.line_items[0].quantity, 2);
   assert.equal(s.shipping_address_collection, undefined);
 });
-test('un envoi tarifé ajoute les frais et demande l’adresse', () => {
-  const c = lireCatalogue();
-  c.BOUTIQUE.livraisons[1].prix = 4.99;
-  const s = preparerSession(c, 'https://x.fr', { ...bon, livraison: 'envoi' });
-  assert.equal(s.shipping_options[0].shipping_rate_data.fixed_amount.amount, 499);
-  assert.deepEqual(s.shipping_address_collection.allowed_countries, ['FR']);
+test('les frais bpost suivent le poids du colis', () => {
+  const c = lireCatalogue(), f = c.PRODUITS.find(p => p.id === 'fusee');
+  const port = (poids, livraison, n = 1) => {
+    f.poids = poids;
+    return preparerSession(c, 'https://x.fr', { ...bon, panier: [{ id: 'fusee', couleur: 'noir', n }], livraison });
+  };
+  const montant = (...a) => port(...a).shipping_options[0].shipping_rate_data.fixed_amount.amount;
+  // emballage de 200 g compris
+  assert.deepEqual([1800, 1801, 4800, 4801, 9800].map(g => montant(g, 'bpost-point')), [560, 580, 580, 620, 620]);
+  assert.deepEqual([1800, 1801, 4800, 4801, 9800].map(g => montant(g, 'bpost-domicile')), [740, 820, 820, 900, 900]);
+  assert.equal(montant(1000, 'bpost-domicile', 2), 820);
+  assert.equal(montant(9000, 'main-propre', 20), 0);
+  assert.throws(() => port(9801, 'bpost-point'), /à confirmer/);
+  assert.throws(() => port(undefined, 'bpost-point'), /à confirmer/);
+  assert.deepEqual(port(100, 'bpost-point').shipping_address_collection.allowed_countries, ['BE']);
+});
+test('les liens Stripe suivent le catalogue et refusent les exemples en réel', async () => {
+  const c = lireCatalogue(), appels = [];
+  let n = 0;
+  const creer = type => async p => { appels.push([type, p]); n++; return { id: `${type}_${n}`, url: `https://buy.stripe.com/${n}` }; };
+  const faux = livemode => ({ balance: { retrieve: async () => ({ livemode }) }, prices: { create: creer('prix') },
+    shippingRates: { create: creer('tarif') }, paymentLinks: { create: creer('lien') } });
+  await assert.rejects(synchroniser(faux(true), c, {}), /exemple/);
+  assert.equal(appels.length, 0);
+  const a = await synchroniser(faux(false), c, {});
+  assert.equal(Object.keys(a.nouveaux).length, 9);
+  assert.equal(appels.filter(x => x[0] === 'lien').length, 18);
+  assert.deepEqual(appels.filter(x => x[0] === 'tarif').map(x => x[1].fixed_amount.amount), [560, 740]);
+  const fusee = appels.find(x => x[0] === 'lien' && x[1].metadata.produit === 'fusee')[1];
+  assert.equal(fusee.line_items[0].adjustable_quantity.maximum, 20);   // 20 × 90 g + 200 g = 2 kg
+  appels.length = 0;
+  c.PRODUITS.find(p => p.id === 'fusee').prix = 15;
+  const b = await synchroniser(faux(false), c, a.nouveaux);
+  assert.equal(appels.filter(x => x[0] === 'lien').length, 2);
+  assert.deepEqual(b.perimes, a.nouveaux.fusee.ids);
 });
 test('les paniers invalides sont refusés', () => {
   const l = bon.panier[0], refuse = c => assert.throws(() => preparerSession(catalogue, '', c));
   for (const panier of [[], null, [{ ...l, n: 0 }], [{ ...l, n: -1 }], [{ ...l, n: 1.5 }], [{ ...l, n: 21 }], [{ ...l, id: 'x' }], [{ ...l, couleur: 'x' }], [null], [l, l]]) refuse({ ...bon, panier });
-  refuse({ ...bon, livraison: 'envoi' });   // frais à confirmer
   refuse({ ...bon, livraison: 'x' });
   refuse(null);
   const c = lireCatalogue(); c.PRODUITS.find(p => p.id === 'fusee').disponible = false;

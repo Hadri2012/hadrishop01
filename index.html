@@ -67,6 +67,11 @@
       <input id="quantite" type="number" min="1" max="20" value="1" required inputmode="numeric">
       <button class="bouton" id="ajouter">Ajouter au panier</button>
     </div>
+    <div id="direct" hidden>
+      <b>Payer cet objet par carte</b>
+      <div id="direct-liens"></div>
+      <small>La couleur et la quantité se choisissent sur la page de paiement Stripe.</small>
+    </div>
   </form>
 </dialog>
 
@@ -80,6 +85,7 @@
     <p class="total"><span>Total</span><b id="total"></b></p>
     <label for="nom">Nom</label><input id="nom" autocomplete="name" required maxlength="80">
     <label for="courriel">E-mail</label><input id="courriel" type="email" autocomplete="email" required>
+    <div id="bloc-adresse" hidden><label for="adresse" id="titre-adresse"></label><textarea id="adresse" rows="3" maxlength="300" autocomplete="street-address"></textarea></div>
     <label for="message">Message (facultatif)</label><textarea id="message" rows="2" maxlength="500"></textarea>
     <button class="bouton" id="payer" hidden>Payer par carte</button>
     <p id="etat" role="alert"></p>
@@ -95,6 +101,8 @@
 </dialog>
 
 <script src="js/catalogue.js"></script>
+<script src="js/livraison.js"></script>
+<script src="js/liens.js"></script>
 <script src="js/formes.js"></script>
 <script src="js/boutique.js"></script>
 </body>
